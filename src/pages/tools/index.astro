@@ -8,6 +8,17 @@ import Base from '../../layouts/Base.astro';
 import { noteSections } from '../../data/note.js';
 import { checklist } from '../../data/checklist.js';
 import { afterChecklist } from '../../data/after-checklist.js';
+import firstDates from '../../data/rss-dates.json';
+
+/*
+ * "새 기능" 표시 (2026-12-01): 처음 올린 날(rss-dates.json)부터 30일 동안만 저절로 붙습니다.
+ * 사이트는 올릴 때 만들어지므로, 30일이 지난 뒤 처음 올릴 때 표시가 빠집니다.
+ */
+const FRESH_DAYS = 30;
+const isFresh = (href) => {
+  const d = firstDates[href];
+  return !!d && (Date.now() - new Date(`${d}T00:00:00+09:00`).getTime()) / 864e5 < FRESH_DAYS;
+};
 
 const checkCount = checklist.reduce((n, g) => n + g.items.length, 0);
 const afterCount = afterChecklist.reduce((n, g) => n + g.items.length, 0);
@@ -17,8 +28,8 @@ const panels = [
     items: [
       { href: '/note/', icon: '✎', title: '엔딩노트 작성기', desc: `${noteSections.length}개 항목 · Word로 보관` },
       { href: '/checklist/', icon: '☑', title: '생전정리 체크리스트', desc: `${checkCount}가지 할 일 · 진행률 표시` },
-      { href: '/check/', icon: '?', title: '3분 진단', desc: '질문 3개로 시작점 찾기', fresh: true },
-      { href: '/tools/cards/', icon: '▭', title: '휴대폰 잠금 카드 · 지갑 긴급 카드', desc: '인쇄해서 보관', fresh: true },
+      { href: '/check/', icon: '?', title: '3분 진단', desc: '질문 3개로 시작점 찾기' },
+      { href: '/tools/cards/', icon: '▭', title: '휴대폰 잠금 카드 · 지갑 긴급 카드', desc: '인쇄해서 보관' },
       { href: '/tools/print/', icon: '⎙', title: '인쇄용 빈 엔딩노트', desc: '손으로 쓰고 싶을 때' },
     ],
   },
@@ -26,9 +37,9 @@ const panels = [
     key: 'after', title: '떠나보낼 준비', ill: 'situ-after',
     items: [
       { href: '/tools/deadlines/', icon: '⏳', title: '상속 기한 계산기', desc: '마감 8가지 · 달력 저장' },
-      { href: '/tools/inheritance-tax/', icon: '₩', title: '상속세 가늠 계산기', desc: '세금이 나올지, 대략 얼마인지', fresh: true },
-      { href: '/tools/my-procedures/', icon: '☰', title: '나에게 필요한 절차만', desc: '질문에 답하면 할 일 목록', fresh: true },
-      { href: '/tools/funeral-homes/', icon: '⌂', title: '장례식장 찾기', desc: '전국 1,080곳 · 빈소 수·편의시설·전화', fresh: true },
+      { href: '/tools/inheritance-tax/', icon: '₩', title: '상속세 가늠 계산기', desc: '세금이 나올지, 대략 얼마인지' },
+      { href: '/tools/my-procedures/', icon: '☰', title: '나에게 필요한 절차만', desc: '질문에 답하면 할 일 목록' },
+      { href: '/tools/funeral-homes/', icon: '⌂', title: '장례식장 찾기', desc: '전국 1,080곳 · 빈소 수·편의시설·전화' },
       { href: '/tools/obituary/', icon: '✉', title: '부고 문자 만들기', desc: '문안 고르고 바로 보내기' },
       { href: '/tools/after-checklist/', icon: '☑', title: '유족 해지·신고 체크리스트', desc: `${afterCount}가지 · 서류 안내` },
     ],
@@ -48,7 +59,7 @@ const panels = [
         <section class={`panel ${p.key}`}>
           <div class="ph"><h2>{p.title}</h2><img src={`/illust/${p.ill}.svg`} alt="" width="320" height="240" /></div>
           {p.items.map((it) => (
-            <a href={it.href}><span class="ic" aria-hidden="true">{it.icon}</span><span class="tx"><b>{it.title}{it.fresh && <em>새 기능</em>}</b><span>{it.desc}</span></span><span class="gt" aria-hidden="true">›</span></a>
+            <a href={it.href}><span class="ic" aria-hidden="true">{it.icon}</span><span class="tx"><b>{it.title}{isFresh(it.href) && <em>새 기능</em>}</b><span>{it.desc}</span></span><span class="gt" aria-hidden="true">›</span></a>
           ))}
         </section>
       ))}

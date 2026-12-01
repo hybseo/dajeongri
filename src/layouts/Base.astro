@@ -14,7 +14,7 @@ const nav = [
   { href: '/start/', label: '처음 오셨나요', match: ['/start/', '/check/'], first: true },
   { href: '/tools/', label: '정리 도구', match: ['/tools/', '/checklist/', '/note/'] },
   { href: '/guide/', label: '정리 가이드', match: ['/guide/'] },
-  { href: '/after/', label: '떠나보낸 뒤', match: ['/after/'] },
+  { href: '/after/', label: '떠나보낸 뒤 할 일', match: ['/after/'] },
 ];
 /*
  * 휴대폰 하단 탭 메뉴. 엄지로 누르기 쉽게 화면 아래에 둡니다.
@@ -189,9 +189,44 @@ const footLinks = [
      */
     /* 글자 크기: "가"(보통) / "가+"(크게). 이 기기에만 기억합니다. */
     const fontBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-font-set]'));
+    /*
+     * 큰 글자 모드에서 본문 글자를 최소 18px로 (2026-12-01 전수 조사).
+     * 화면 곳곳(출처 목록, 카드 설명, 진단 선택지 등)이 15px 안팎으로 정해져 있어 CSS만으로는 다 커지지 않았습니다.
+     * 그래서 큰 글자일 때만 본문(main) 안에서 18px보다 작은 글자를 찾아 18px로 올리고, 보통으로 돌리면 되돌립니다.
+     * 실제 크기로 인쇄하는 카드 미리보기(.pcard)와 화면에 안 보이는 글자는 건드리지 않습니다.
+     * 검색 결과처럼 나중에 그려지는 글자도 따라가며 키웁니다.
+     */
+    const MIN_LARGE = 18;
+    const SKIP = '.pcard, [aria-hidden="true"], .sr, svg';
+    const bump = (root: ParentNode) => {
+      root.querySelectorAll<HTMLElement>('main *').forEach((el) => {
+        if (el.dataset.fontBumped || el.closest(SKIP)) return;
+        const own = Array.from(el.childNodes).some((n) => n.nodeType === 3 && (n.textContent || '').trim());
+        if (!own) return;
+        if (parseFloat(getComputedStyle(el).fontSize) < MIN_LARGE) { el.style.fontSize = `${MIN_LARGE}px`; el.dataset.fontBumped = '1'; }
+      });
+    };
+    const unbump = () => document.querySelectorAll<HTMLElement>('[data-font-bumped]').forEach((el) => { el.style.fontSize = ''; delete el.dataset.fontBumped; });
+    let bumpObs: MutationObserver | null = null;
+    const applyMinFont = () => {
+      const large = document.documentElement.dataset.size === 'large';
+      bumpObs?.disconnect(); bumpObs = null;
+      if (!large) { unbump(); return; }
+      bump(document);
+      const main = document.querySelector('main');
+      if (!main) return;
+      let queued = false;
+      bumpObs = new MutationObserver(() => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => { queued = false; bump(document); });
+      });
+      bumpObs.observe(main, { childList: true, subtree: true });
+    };
     const syncFont = () => {
       const large = document.documentElement.dataset.size === 'large';
       fontBtns.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.fontSet === 'large') === large)));
+      applyMinFont();
     };
     syncFont();
     fontBtns.forEach((b) => b.addEventListener('click', () => {

@@ -20,7 +20,7 @@
   `https://www.law.go.kr/헌재결정례/(2020헌가4)`. 법무사 위키, 비공식 조문 사본은 쓰지 않습니다.
   절차 안내는 찾기쉬운 생활법령정보·정부24·각 공공기관, 법령에 없는 사실(통계, 시범사업 등)만
   언론 보도로 쓰고 "○○ 보도"라고 표시합니다.
-- **문의:** 개인정보 안내(/privacy)에 hyunbai.suh@gmail.com 을 문의처로 적었습니다.
+- **문의:** 사이트 문의 메일은 dajeongri@gmail.com 하나입니다(2026-12-01 통일). 하단 문의처(Base.astro), 오류 제보 링크(ReportLink.astro), 개인정보 안내(/privacy)가 모두 이 주소를 씁니다.
 
 ## 디자인 (2026-10-27 개편, 최종 시안)
 
@@ -166,6 +166,7 @@ npm run preview:offline
 | 네이버 서치어드바이저 | 등록·소유확인 완료, 사이트맵 제출 (2026-10-27) | `src/layouts/Base.astro` 머리말의 `naver-site-verification` 메타(값 babd2aa2…). **지우면 확인이 풀립니다.** 사이트맵 https://dajeongri.com/sitemap.xml 제출. 2026-11-17 네이버 `site:dajeongri.com` 검색 결과가 첫 화면 1개뿐이라 RSS 추가(아래). |
 | RSS 피드 (2026-11-17) | https://dajeongri.com/rss.xml — 네이버 서치어드바이저 "요청 → RSS 제출"용 | `rss.mjs`(빌드 끝에 사이트맵 주소마다 페이지 제목·설명을 읽어 만듦, 첫 화면·개인정보 안내 제외). 글 날짜는 `src/data/rss-dates.json`(처음 올린 날). **새 페이지를 만들면** 빌드 뒤 `python3 tools/rss-dates.py` 로 날짜를 채워 함께 올릴 것 — 날짜가 없으면 RSS 에서 빠지고 빌드 기록에 경고. 모든 페이지 머리말에 `<link rel="alternate" type="application/rss+xml">` |
 | AI 검색 대비 (2026-12-01) | 가이드 20편 맨 위 "한눈에 보기"(질문 + 두세 문장 답), 가이드마다 JSON-LD(Article·FAQPage), https://dajeongri.com/llms.txt | 질문·답은 `src/data/guide-answers.js` — **가이드 본문의 숫자·기한을 고치면 여기 답도 같이 고칠 것**(답은 본문에 있는 내용만). 상자와 JSON-LD는 `src/layouts/Guide.astro`, llms.txt 는 `llms.mjs`(빌드 끝에 사이트맵 기준으로 만듦, 장례식장 시도별 페이지는 생략). 2026-11-24~30 주에 ChatGPT 를 거친 첫 방문자가 있어서 추가 |
+| 전수 조사 반영 (2026-12-01) | 문의 메일 하나로(dajeongri@gmail.com), 장례식장 홈페이지 보정(없어진 주소 49개 숨김, https 되는 187개 주소는 https로, e하늘 기준 새 이름 12곳 + 옛 이름 괄호), 유언·상속 순위 가이드에 "상속권 상실 선고"(민법 제1004조의2), 큰 글자 모드에서 본문 최소 18px, 검색 "장례식장"→장례식장 찾기·"장례식장 비용"→장례 비용 가이드, 사이트맵 lastmod, "새 기능" 표시 30일 뒤 자동으로 빠짐, PC 메뉴 "떠나보낸 뒤 할 일", "돌아가신 달의 말일"로 용어 통일 | 장례식장 보정은 `src/data/funeral-homes-fixes.json`(원자료를 새로 받아도 그대로 적용, 새 자료 받을 때 다시 확인). 큰 글자 보정은 `Base.astro` 글자 크기 스크립트(applyMinFont), lastmod 는 `sitemap-lastmod.mjs`(가이드 "내용 확인"·"확인일"·"시행일" 날짜, 날짜 없는 페이지는 넣지 않음), 새 기능 표시는 `tools/index.astro`(rss-dates.json 의 처음 올린 날 + 30일) |
 
 ## 직접 돌려 볼 때
 

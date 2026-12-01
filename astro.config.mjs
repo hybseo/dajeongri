@@ -3,6 +3,7 @@ import pwa from './pwa.mjs';
 import searchIndex from './search-index.mjs';
 import rss from './rss.mjs';
 import llms from './llms.mjs';
+import sitemapLastmod from './sitemap-lastmod.mjs';
 
 export default defineConfig({
   /*
@@ -28,5 +29,5 @@ export default defineConfig({
    * llms.txt(AI 검색용, llms.mjs)도 같은 이유로 pwa 뒤에 둡니다.
    * RSS(dist/rss.xml, 네이버 수집용)는 오프라인 목록에 넣지 않으려고 pwa 뒤에 둡니다. 설명은 rss.mjs 맨 위 주석.
    */
-  integrations: [searchIndex(), pwa(), rss(), llms()],
+  integrations: [sitemapLastmod(), searchIndex(), pwa(), rss(), llms()],
 });

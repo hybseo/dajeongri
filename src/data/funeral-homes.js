@@ -13,6 +13,7 @@
  * 시도 이름이 바뀌면(통합·개편) 아래 SIDO 에 이름을 더하세요. 목록에 없는 시도는 빌드가 멈춥니다.
  */
 import raw from './funeral-homes.json';
+import fixes from './funeral-homes-fixes.json';
 
 export const meta = raw.meta;
 
@@ -59,11 +60,35 @@ for (const it of raw.items) {
   if (!bySido.has(it.sido)) throw new Error(`funeral-homes: 목록에 없는 시도 "${it.sido}" — SIDO 에 더하세요`);
 }
 
-export const items = raw.items.map((it) => ({
-  ...it,
-  web: webUrl(it.web),
-  facilities: FACILITIES.filter((_, i) => it.f[i] === '1'),
-}));
+/*
+ * 원자료 보정 (2026-12-01 전수 조사, funeral-homes-fixes.json).
+ * 원자료를 새로 받아도 이 보정은 그대로 적용됩니다. 새 자료에서 주소가 바뀌면 보정도 저절로 빠집니다.
+ *   dead    : 주소 자체가 없어진 홈페이지 → 홈페이지 버튼을 숨깁니다(전화·지도·e하늘 버튼은 그대로).
+ *   https   : 보안 주소(https)로도 열리는 홈페이지 → https 로 연결합니다(브라우저의 "안전하지 않음" 경고 방지).
+ *   renames : e하늘에 올라 있는 지금 이름 → 새 이름을 쓰고 옛 이름은 괄호로 남겨 이름 검색에도 걸리게 합니다.
+ */
+const hostOf = (href) => { try { return new URL(href).hostname.toLowerCase(); } catch { return ''; } };
+// URL 은 한글 주소를 xn-- 꼴로 바꾸므로, 보정 목록도 같은 꼴로 맞춰 둡니다.
+const DEAD = new Set(fixes.dead.map((h) => hostOf(`http://${h}/`)));
+const HTTPS = new Set(fixes.https.map((h) => hostOf(`http://${h}/`)));
+const fixWeb = (href) => {
+  if (!href) return null;
+  const host = hostOf(href);
+  if (DEAD.has(host)) return null;
+  if (href.startsWith('http://') && HTTPS.has(host)) return `https://${href.slice(7)}`;
+  return href;
+};
+
+export const items = raw.items.map((it) => {
+  const ren = it.eh && fixes.renames[it.eh];
+  return {
+    ...it,
+    name: ren ? ren.name : it.name,
+    oldName: ren ? ren.old : '',
+    web: fixWeb(webUrl(it.web)),
+    facilities: FACILITIES.filter((_, i) => it.f[i] === '1'),
+  };
+});
 
 export function itemsOf(sidoName) {
   return items.filter((it) => it.sido === sidoName);
