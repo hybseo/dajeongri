@@ -9,6 +9,7 @@ import Base from './Base.astro';
 import ReportLink from '../components/ReportLink.astro';
 import SourceList from '../components/SourceList.astro';
 import { guides, groups } from '../data/guides.js';
+import { answers } from '../data/guide-answers.js';
 
 const { title, description, checked, sources = [], slug } = Astro.props;
 const me = guides.find((g) => g.slug === slug);
@@ -28,6 +29,20 @@ const GROUP_UI = {
   alone: { ill: ['alone', '창가에 앉은 어르신과 고양이'], tools: [['/tools/cards/', '지갑 긴급 카드 만들기'], ['/note/#contacts', '엔딩노트: 꼭 연락해야 할 사람']] },
 };
 const ui = GROUP_UI[me?.group] ?? GROUP_UI.heart;
+
+/*
+ * 맨 위 "한눈에 보기"와 구조화 정보 (2026-12-01 추가)
+ * 질문·답은 src/data/guide-answers.js. 검색엔진과 ChatGPT 같은 AI 검색이 읽기 쉽도록
+ * Article(제목·확인일)과 FAQPage(질문·답)를 JSON-LD 로 함께 넣습니다.
+ */
+const qa = answers[slug];
+const isoDate = (() => { const m = String(checked).match(/(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/); return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : undefined; })();
+const pageUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const org = { '@type': 'Organization', name: '다정리', url: 'https://dajeongri.com/' };
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, inLanguage: 'ko-KR', dateModified: isoDate, mainEntityOfPage: pageUrl, author: org, publisher: org },
+  ...(qa ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: qa.q, acceptedAnswer: { '@type': 'Answer', text: qa.a } }] }] : []),
+];
 const illOverride = me?.ill;
 /*
  * "이 가이드의 순서"는 빌드할 때 본문 소제목(h2)으로 만듭니다(2026-10-28).
@@ -61,6 +76,15 @@ const bodyHtml = rawBody.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (m, attrs, inne
         <button class="share-btn" type="button" data-share>가족에게 보내기</button>
       </div>
     </header>
+
+    {qa && (
+      <section class="quick-answer" aria-labelledby="qa-title">
+        <p class="qa-label">한눈에 보기</p>
+        <h2 id="qa-title">{qa.q}</h2>
+        <p>{qa.a}</p>
+      </section>
+    )}
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
 
     {toc.length >= 3 && (
       <nav class="toc no-print" aria-label="이 가이드의 순서" data-toc>
@@ -103,6 +127,10 @@ const bodyHtml = rawBody.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (m, attrs, inne
 </Base>
 
 <style>
+  .quick-answer { background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--green); border-radius: 16px; padding: 18px 22px; margin: 8px 0 24px; }
+  .quick-answer .qa-label { font-size: 15px; font-weight: 800; color: var(--green); margin: 0 0 4px; }
+  .quick-answer h2 { font-size: 21px; line-height: 1.45; margin: 0 0 8px; }
+  .quick-answer p:last-child { margin: 0; line-height: 1.75; }
   .toc { background: var(--bg); border-radius: 16px; padding: 16px 22px 10px; margin: 8px 0 26px; }
   .toc p { font-weight: 800; color: var(--green); margin: 0 0 6px; font-size: 16px; }
   .toc ol { margin: 0; padding-left: 1.2em; }

@@ -165,6 +165,7 @@ npm run preview:offline
 | 구글 서치콘솔 | 등록 완료, 사이트맵 다시 제출(개편 후 페이지 45개 확인). 2026-10-27 색인 요청: `/`, `/check/`, `/note/`, `/tools/`, `/guide/`, `/guide/burial/`, `/guide/living-alone/` | 도메인 속성. 소유확인은 클라우드플레어 DNS 의 TXT 기록(`google-site-verification=...`)으로 했으므로 사이트 코드에는 없습니다. **그 TXT 기록을 지우면 확인이 풀립니다.** |
 | 네이버 서치어드바이저 | 등록·소유확인 완료, 사이트맵 제출 (2026-10-27) | `src/layouts/Base.astro` 머리말의 `naver-site-verification` 메타(값 babd2aa2…). **지우면 확인이 풀립니다.** 사이트맵 https://dajeongri.com/sitemap.xml 제출. 2026-11-17 네이버 `site:dajeongri.com` 검색 결과가 첫 화면 1개뿐이라 RSS 추가(아래). |
 | RSS 피드 (2026-11-17) | https://dajeongri.com/rss.xml — 네이버 서치어드바이저 "요청 → RSS 제출"용 | `rss.mjs`(빌드 끝에 사이트맵 주소마다 페이지 제목·설명을 읽어 만듦, 첫 화면·개인정보 안내 제외). 글 날짜는 `src/data/rss-dates.json`(처음 올린 날). **새 페이지를 만들면** 빌드 뒤 `python3 tools/rss-dates.py` 로 날짜를 채워 함께 올릴 것 — 날짜가 없으면 RSS 에서 빠지고 빌드 기록에 경고. 모든 페이지 머리말에 `<link rel="alternate" type="application/rss+xml">` |
+| AI 검색 대비 (2026-12-01) | 가이드 20편 맨 위 "한눈에 보기"(질문 + 두세 문장 답), 가이드마다 JSON-LD(Article·FAQPage), https://dajeongri.com/llms.txt | 질문·답은 `src/data/guide-answers.js` — **가이드 본문의 숫자·기한을 고치면 여기 답도 같이 고칠 것**(답은 본문에 있는 내용만). 상자와 JSON-LD는 `src/layouts/Guide.astro`, llms.txt 는 `llms.mjs`(빌드 끝에 사이트맵 기준으로 만듦, 장례식장 시도별 페이지는 생략). 2026-11-24~30 주에 ChatGPT 를 거친 첫 방문자가 있어서 추가 |
 
 ## 직접 돌려 볼 때
 
