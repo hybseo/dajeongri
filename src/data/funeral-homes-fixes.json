@@ -1,5 +1,5 @@
 {
- "_설명": "장례식장 자료 보정 (2026-12-01 전수 조사). 보건복지부 원자료를 다시 받아도 이 파일은 그대로 적용됩니다. dead: 인터넷 주소록(DNS)에서 사라져 홈페이지 버튼을 숨기는 주소. https: 보안 주소로도 열려 https로 바꿔 연결하는 주소. renames: e하늘(공식 장사정보시스템)에 올라 있는 지금 이름 — 화면에는 새 이름을 쓰고 옛 이름은 괄호로 남깁니다.",
+ "_설명": "장례식장 자료 보정 (2026-12-01 전수 조사). 보건복지부 원자료를 다시 받아도 이 파일은 그대로 적용됩니다. dead: 인터넷 주소록(DNS)에서 사라져 홈페이지 버튼을 숨기는 주소. https: 보안 주소로도 열려 https로 바꿔 연결하는 주소. renames: e하늘(공식 장사정보시스템)에 올라 있는 지금 이름 — 화면에는 새 이름을 쓰고 옛 이름은 괄호로 남깁니다. urls: 원자료 주소가 바뀐 곳(왼쪽 원자료 → 오른쪽 지금 주소, 2026-12-24 확인).",
  "checked": "2026-12-01",
  "dead": [
   "0632614443.kt114.net",
@@ -50,7 +50,8 @@
   "www.xn--q20b17lercy7k28fca.kr",
   "www.xn--w39at5u5ii75d43aca.com",
   "www.yeongnakpark.or.kr",
-  "yangjufuneral.com"
+  "yangjufuneral.com",
+  "www.놀뫼시민장례원.com"
  ],
  "https": [
   "061-754-4444.okqr.co.kr",
@@ -290,5 +291,9 @@
    "old": "함안시민장례식장",
    "name": "함안군민장례식장"
   }
+ },
+ "urls": {
+  "www.tophospital.co.kr:33365/home/guide/funeral.asp": "https://www.tophospital.co.kr/use_guide/funeral.html",
+  "dswhosp.co.kr:7468/guide/funeral.php": "https://dswhosp.co.kr/guide/funeral.php"
  }
 }

@@ -65,6 +65,7 @@ for (const it of raw.items) {
  * 원자료를 새로 받아도 이 보정은 그대로 적용됩니다. 새 자료에서 주소가 바뀌면 보정도 저절로 빠집니다.
  *   dead    : 주소 자체가 없어진 홈페이지 → 홈페이지 버튼을 숨깁니다(전화·지도·e하늘 버튼은 그대로).
  *   https   : 보안 주소(https)로도 열리는 홈페이지 → https 로 연결합니다(브라우저의 "안전하지 않음" 경고 방지).
+ *   urls    : 병원이 주소를 바꾼 곳 → 지금 주소로 연결합니다.
  *   renames : e하늘에 올라 있는 지금 이름 → 새 이름을 쓰고 옛 이름은 괄호로 남겨 이름 검색에도 걸리게 합니다.
  */
 const hostOf = (href) => { try { return new URL(href).hostname.toLowerCase(); } catch { return ''; } };
@@ -73,6 +74,8 @@ const DEAD = new Set(fixes.dead.map((h) => hostOf(`http://${h}/`)));
 const HTTPS = new Set(fixes.https.map((h) => hostOf(`http://${h}/`)));
 const fixWeb = (href) => {
   if (!href) return null;
+  const moved = fixes.urls?.[href.replace(/^https?:\/\//, '')];
+  if (moved) return moved;
   const host = hostOf(href);
   if (DEAD.has(host)) return null;
   if (href.startsWith('http://') && HTTPS.has(host)) return `https://${href.slice(7)}`;

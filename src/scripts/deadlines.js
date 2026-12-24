@@ -5,14 +5,16 @@
  *   - 첫날은 세지 않습니다(제157조). "안 날부터 3개월"은 다음 날부터 셉니다.
  *   - 월·년으로 정한 기간은 마지막 달에서 시작한 날에 해당하는 날의 전날에 끝납니다(제160조).
  *     그 달에 해당하는 날이 없으면 그 달의 말일에 끝납니다.
- *   - 마지막 날이 토요일이나 일요일이면 다음 평일로 미룹니다(제161조).
- *     공휴일(설·추석 등)은 반영하지 않으므로 화면에 안내 문구를 둡니다.
+ *   - 마지막 날이 토·일요일이나 공휴일이면 다음 평일로 미룹니다(제161조).
+ *     공휴일은 src/data/holidays.js 에 있는 해까지만 반영합니다.
  *
  * "돌아가신 달의 말일부터 6개월"처럼 말일에서 시작하는 기한은
  * 다음 달 1일부터 세므로, 6개월 뒤 달의 말일에 끝납니다.
  *
  * 날짜는 모두 사용자 기기의 시간대 기준 "날짜"로만 다룹니다(시각 없음).
  */
+
+import { HOLIDAYS } from '../data/holidays.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 export const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -37,12 +39,13 @@ export function fromMonthEnd(base, months) {
 /** 첫날 불산입 + 일 단위 */
 export function afterDays(base, days) { return addDays(base, days); }
 
-/** 토·일이면 다음 월요일로 */
-export function rollWeekend(d) {
-  const w = d.getDay();
-  if (w === 6) return addDays(d, 2);
-  if (w === 0) return addDays(d, 1);
-  return d;
+export const isHoliday = (d) => (HOLIDAYS[d.getFullYear()] || '').split(' ').includes(ymd(d).slice(5).replace('-', ''));
+
+/** 토·일요일이나 공휴일이면 다음 평일로 */
+export function rollOffDays(d) {
+  let r = d;
+  while (r.getDay() === 0 || r.getDay() === 6 || isHoliday(r)) r = addDays(r, 1);
+  return r;
 }
 
 /**
@@ -75,7 +78,7 @@ export function computeDeadlines(death, knew, opt = {}) {
   ];
   return items
     .map((it) => {
-      const due = it.noRoll ? it.date : rollWeekend(it.date);
+      const due = it.noRoll ? it.date : rollOffDays(it.date);
       return { ...it, due, moved: due.getTime() !== it.date.getTime() };
     })
     .sort((a, b) => a.due - b.due);
