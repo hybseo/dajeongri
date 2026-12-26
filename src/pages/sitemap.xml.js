@@ -10,7 +10,7 @@ import content from '../data/content.json';
 import { SIDO } from '../data/funeral-homes.js';
 
 const fixed = ['/', '/check/', '/checklist/', '/note/', '/tools/', '/tools/deadlines/', '/tools/obituary/', '/tools/after-checklist/', '/tools/print/',
-  '/tools/my-procedures/', '/tools/cards/', '/tools/inheritance-tax/',
+  '/tools/my-procedures/', '/tools/cards/', '/tools/inheritance-tax/', '/tools/inheritance-share/', '/updates/',
   '/guide/', '/faq/', '/links/', '/app/', '/privacy/',
   '/tools/funeral-homes/', ...SIDO.map((s) => `/tools/funeral-homes/${s.slug}/`)];
 const fromContent = content.pages.filter((p) => p.id !== 'start-after' && p.id !== 'tools').map((p) => p.url);

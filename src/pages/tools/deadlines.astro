@@ -2,6 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import ReportLink from '../../components/ReportLink.astro';
 import SourceList from '../../components/SourceList.astro';
+import UpdateLog from '../../components/UpdateLog.astro';
+import { nextCheck } from '../../data/changes.js';
 import DeadlineCalc from '../../components/DeadlineCalc.astro';
 const rules = [
   ['사망신고', '사망 사실을 안 날부터 1개월', '가족관계의 등록 등에 관한 법률 제84조'],
@@ -39,7 +41,7 @@ const rules = [
     </div>
 
     <section class="sources">
-      <p><strong>참고한 자료 (확인일 2026년 10월 27일)</strong></p>
+      <p><strong>참고한 자료 (확인일 2026년 10월 27일 · 다음 확인 예정 {nextCheck('2026년 10월 27일')})</strong></p>
       <SourceList items={[
         { title: '국가법령정보센터 – 가족관계의 등록 등에 관한 법률 제84조(사망신고와 그 기재사항)', url: 'https://www.law.go.kr/법령/가족관계의등록등에관한법률/제84조' },
         { title: '국가법령정보센터 – 장사 등에 관한 법률 제8조(매장·화장 및 개장의 신고)', url: 'https://www.law.go.kr/법령/장사등에관한법률/제8조' },
@@ -51,6 +53,7 @@ const rules = [
         { title: '대한민국 정책브리핑 – 안심상속 원스톱서비스(2024.7)', url: 'https://www.korea.kr/news/policyNewsView.do?newsId=148931775' },
         { title: '국가법령정보센터 – 상법 제662조(소멸시효)', url: 'https://www.law.go.kr/법령/상법/제662조' },
       ]} />
+      <UpdateLog path="/tools/deadlines/" />
       <ReportLink title="상속 기한 계산기" />
     </section>
   </div>

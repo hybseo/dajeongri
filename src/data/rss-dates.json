@@ -16,6 +16,7 @@
  "/guide/burial/": "2026-10-27",
  "/guide/care-home/": "2026-10-28",
  "/guide/digital/": "2026-10-27",
+ "/guide/division/": "2026-12-26",
  "/guide/donation/": "2026-10-27",
  "/guide/find-estate/": "2026-10-27",
  "/guide/funeral-cost/": "2026-10-27",
@@ -29,6 +30,7 @@
  "/guide/letters/": "2026-10-27",
  "/guide/life-sustaining/": "2026-10-27",
  "/guide/living-alone/": "2026-10-27",
+ "/guide/pet/": "2026-12-26",
  "/guide/photos/": "2026-10-27",
  "/guide/renounce/": "2026-10-27",
  "/guide/talk-parents/": "2026-10-27",
@@ -62,8 +64,10 @@
  "/tools/funeral-homes/sejong/": "2026-11-16",
  "/tools/funeral-homes/seoul/": "2026-11-16",
  "/tools/funeral-homes/ulsan/": "2026-11-16",
+ "/tools/inheritance-share/": "2026-12-26",
  "/tools/inheritance-tax/": "2026-10-27",
  "/tools/my-procedures/": "2026-10-27",
  "/tools/obituary/": "2026-10-27",
- "/tools/print/": "2026-10-27"
+ "/tools/print/": "2026-10-27",
+ "/updates/": "2026-12-26"
 }

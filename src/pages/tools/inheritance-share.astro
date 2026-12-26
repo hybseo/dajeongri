@@ -1,0 +1,259 @@
+---
+/*
+ * 상속 몫 계산기 (2026-12-26 추가).
+ * 계산은 src/scripts/inheritance-share.js 에서 기기 안에서만 합니다. 입력은 저장하지도, 보내지도 않습니다.
+ */
+import Base from '../../layouts/Base.astro';
+import ReportLink from '../../components/ReportLink.astro';
+import SourceList from '../../components/SourceList.astro';
+import UpdateLog from '../../components/UpdateLog.astro';
+import { nextCheck } from '../../data/changes.js';
+const CHECKED = '2026년 12월 26일';
+const L = 'https://www.law.go.kr/법령/민법/';
+const sources = [
+  ['국가법령정보센터 – 민법 제1000조(상속의 순위)', L + '제1000조'],
+  ['국가법령정보센터 – 민법 제1001조(대습상속)', L + '제1001조'],
+  ['국가법령정보센터 – 민법 제1003조(배우자의 상속순위)', L + '제1003조'],
+  ['국가법령정보센터 – 민법 제1009조(법정상속분)', L + '제1009조'],
+  ['국가법령정보센터 – 민법 제1010조(대습상속분)', L + '제1010조'],
+  ['찾기쉬운 생활법령 – 배우자상속인 및 대습상속인', 'https://www.easylaw.go.kr/CSP/CnpClsMain.laf?csmSeq=255&ccfNo=2&cciNo=1&cnpClsNo=2'],
+].map(([title, url]) => ({ title, url }));
+const nums = (n: number) => Array.from({ length: n + 1 }).map((_, k) => k);
+const gone = [
+  { key: 'c', who: '자녀', when: 'child-gone' },
+  { key: 's', who: '형제자매', when: 'sibling-gone' },
+];
+const MAXB = 4;
+---
+<Base title="상속 몫 계산기" description="배우자, 자녀, 부모님을 고르면 민법이 정한 상속 비율과 금액을 보여 드립니다. 먼저 떠난 자녀의 가족이 대신 받는 몫도 계산합니다. 입력한 내용은 기기 밖으로 보내지 않습니다.">
+  <div class="wrap narrow article">
+    <header class="page-head">
+      <p class="crumb"><a href="/tools/">정리 도구</a></p>
+      <h1>상속 몫 계산기</h1>
+      <p class="lead">살아 계신 가족을 고르면 법이 정한 비율대로 각자 얼마씩 받는지 보여 드립니다.</p>
+    </header>
+
+    <div class="notice">
+      <p style="margin:0 0 6px"><strong>유언이 없을 때의 기준입니다</strong></p>
+      <ul style="margin:0;padding-left:1.2em">
+        <li>가족이 모두 합의하면 이 비율과 다르게 나눠도 됩니다.</li>
+        <li>넣은 내용은 이 기기 안에서만 계산하고 저장하지도, 보내지도 않습니다.</li>
+      </ul>
+    </div>
+
+    <form class="sh-form no-print" id="sh" onsubmit="return false" novalidate autocomplete="off">
+      <p class="who-is">돌아가신 분을 기준으로 골라 주세요.</p>
+      <fieldset class="q">
+        <legend>혼인신고를 한 배우자가 살아 계신가요?</legend>
+        <label class="opt"><input type="radio" name="spouse" value="yes" checked /> <span>네</span></label>
+        <label class="opt"><input type="radio" name="spouse" value="no" /> <span>아니요</span></label>
+      </fieldset>
+      <label class="q"><span class="lab">살아 있는 자녀</span>
+        <select name="children">{nums(10).map((k) => <option value={k} selected={k === 2}>{k}명</option>)}</select>
+        <small>결혼한 자녀, 입양한 자녀, 따로 사는 자녀도 모두 셉니다. 상속을 포기한 자녀는 빼세요.</small>
+      </label>
+
+      {gone.filter((g) => g.key === 'c').map((g) => (
+        <div class="q" data-when={g.when} hidden={g.key === 's'}>
+          {g.key === 's' && (
+            <label class="inner"><span class="lab">살아 있는 형제자매</span>
+              <select name="siblings">{nums(10).map((k) => <option value={k}>{k}명</option>)}</select>
+            </label>
+          )}
+          <label class="inner"><span class="lab">먼저 떠난 {g.who} 중 배우자나 자녀를 남긴 분</span>
+            <select name={`${g.key}n`}>{nums(MAXB).map((k) => <option value={k}>{k}명</option>)}</select>
+            <small>그 가족이 대신 상속받습니다(대습상속). 해당하는 분이 없으면 그대로 두세요.</small>
+          </label>
+          {Array.from({ length: MAXB }).map((_, i) => (
+            <fieldset class="branch" data-branch={`${g.key}${i}`} hidden>
+              <legend>먼저 떠난 {g.who} {i + 1}</legend>
+              <label class="inner"><span class="lab">남은 배우자</span>
+                <select name={`${g.key}${i}s`}><option value="1">있음</option><option value="0">없음</option></select>
+              </label>
+              <label class="inner"><span class="lab">남은 자녀</span>
+                <select name={`${g.key}${i}k`}>{nums(8).map((k) => <option value={k} selected={k === 1}>{k}명</option>)}</select>
+              </label>
+            </fieldset>
+          ))}
+        </div>
+      ))}
+
+      <label class="q" data-when="parents" hidden><span class="lab">살아 계신 부모님</span>
+        <select name="parents">{nums(2).map((k) => <option value={k}>{k}명</option>)}</select>
+      </label>
+      <label class="q" data-when="grand" hidden><span class="lab">살아 계신 조부모님 (외조부모님 포함)</span>
+        <select name="grand">{nums(4).map((k) => <option value={k}>{k}명</option>)}</select>
+      </label>
+      {gone.filter((g) => g.key === 's').map((g) => (
+        <div class="q" data-when={g.when} hidden={g.key === 's'}>
+          {g.key === 's' && (
+            <label class="inner"><span class="lab">살아 있는 형제자매</span>
+              <select name="siblings">{nums(10).map((k) => <option value={k}>{k}명</option>)}</select>
+            </label>
+          )}
+          <label class="inner"><span class="lab">먼저 떠난 {g.who} 중 배우자나 자녀를 남긴 분</span>
+            <select name={`${g.key}n`}>{nums(MAXB).map((k) => <option value={k}>{k}명</option>)}</select>
+            <small>그 가족이 대신 상속받습니다(대습상속). 해당하는 분이 없으면 그대로 두세요.</small>
+          </label>
+          {Array.from({ length: MAXB }).map((_, i) => (
+            <fieldset class="branch" data-branch={`${g.key}${i}`} hidden>
+              <legend>먼저 떠난 {g.who} {i + 1}</legend>
+              <label class="inner"><span class="lab">남은 배우자</span>
+                <select name={`${g.key}${i}s`}><option value="1">있음</option><option value="0">없음</option></select>
+              </label>
+              <label class="inner"><span class="lab">남은 자녀</span>
+                <select name={`${g.key}${i}k`}>{nums(8).map((k) => <option value={k} selected={k === 1}>{k}명</option>)}</select>
+              </label>
+            </fieldset>
+          ))}
+        </div>
+      ))}
+
+      <label class="q"><span class="lab">나눌 재산 (선택)</span>
+        <span class="in"><input type="text" inputmode="numeric" name="amount" aria-describedby="h-amt" /><span class="unit">만 원</span></span>
+        <span class="read" id="amt-read" aria-hidden="true"></span>
+        <small id="h-amt">비워 두면 비율만 보여 드립니다. 빚을 뺀 금액을 넣으면 실제에 가깝습니다.</small>
+      </label>
+      <button class="btn clay" type="submit" id="run">각자의 몫 보기</button>
+    </form>
+
+    <section class="sh-result" id="result" hidden aria-labelledby="r-head">
+      <h2 id="r-head" tabindex="-1"></h2>
+      <p id="r-sub"></p>
+      <div id="r-list"></div>
+      <ul id="r-notes"></ul>
+      <div class="btn-row no-print">
+        <button class="btn ghost small" type="button" id="print">결과 인쇄하기</button>
+        <a class="btn ghost small" href="/guide/division/">다르게 나누려면: 분할협의서</a>
+        <a class="btn ghost small" href="/tools/inheritance-tax/">상속세 가늠 계산기</a>
+      </div>
+    </section>
+
+    <h2>이 계산기가 넣지 않은 것</h2>
+    <ul>
+      <li>유언, 가족이 따로 합의한 내용</li>
+      <li>생전에 미리 받은 재산(특별수익), 오래 모시거나 재산을 늘린 가족에게 더 주는 몫(기여분). 이것이 있으면 실제 몫이 달라집니다.</li>
+      <li>자녀가 모두 상속을 포기한 경우. 배우자가 있으면 배우자 혼자 상속합니다. <a href="/guide/renounce/">상속포기 안내</a>를 보세요.</li>
+      <li>상속권을 잃은 사람이 있는 경우, 먼저 떠난 손자녀의 가족까지 이어지는 경우, 아직 태어나지 않은 아기가 있는 경우</li>
+      <li>먼저 떠난 자녀나 형제자매의 배우자가 재혼한 경우. 대신 상속받지 못할 수 있으니 전문가에게 확인하세요.</li>
+    </ul>
+
+    <section class="sources" id="sources">
+      <p><strong>참고한 법령 (확인일 {CHECKED} · 다음 확인 예정 {nextCheck(CHECKED)})</strong></p>
+      <SourceList items={sources} />
+      <p>일반적인 계산입니다. 가족 관계가 복잡하거나 다툼이 있으면 대한법률구조공단(국번 없이 132)이나 전문가와 상의하세요.</p>
+      <UpdateLog path="/tools/inheritance-share/" />
+      <ReportLink title="상속 몫 계산기" />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .sh-form { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; padding: 20px 22px 24px; display: grid; gap: 22px; margin: 20px 0; }
+  .who-is { margin: 0; font-weight: 700; color: var(--green); }
+  .q { display: block; border: 0; padding: 0; margin: 0; min-width: 0; }
+  .q > legend, .lab { display: block; font-weight: 700; font-size: 17px; margin-bottom: 6px; padding: 0; }
+  .inner { display: block; }
+  .inner + .inner { margin-top: 18px; }
+  .opt { display: inline-flex; align-items: center; gap: 8px; margin: 4px 24px 4px 0; font-size: 17px; cursor: pointer; min-height: 40px; }
+  .opt input { width: 22px; height: 22px; accent-color: var(--green); }
+  .sh-form select, .sh-form input[type=text] { font: inherit; font-size: 18px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); width: 100%; max-width: 200px; }
+  .in { display: flex; align-items: center; gap: 8px; max-width: 340px; }
+  .sh-form .in input { text-align: right; max-width: none; }
+  .unit { flex: none; font-weight: 700; color: var(--ink-soft); }
+  .read { display: block; font-size: 15px; font-weight: 700; color: var(--green-2); margin-top: 4px; }
+  .read:empty { display: none; }
+  small { display: block; color: var(--ink-soft); font-size: 15px; margin-top: 6px; line-height: 1.55; }
+  .branch { border: 0; border-left: 4px solid var(--line); margin: 16px 0 0; padding: 2px 0 2px 16px; min-width: 0; }
+  .branch > legend { font-weight: 800; color: var(--green); padding: 0; margin-bottom: 8px; }
+  .sh-form > .btn { justify-self: start; }
+  [hidden] { display: none !important; }
+  .sh-result { margin: 28px 0; padding: 24px; border-radius: var(--radius); background: var(--bg); scroll-margin-top: 16px; }
+  .sh-result h2 { margin: 0 0 8px; }
+  .sh-result h2:focus { outline: none; }
+  /* 결과는 스크립트가 만들어 넣으므로 :global 로 꾸밉니다 */
+  #r-list :global(.r) { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; }
+  #r-list :global(.top) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; align-items: baseline; }
+  #r-list :global(.top b) { font-size: 18px; }
+  #r-list :global(.top strong) { font-size: 19px; color: var(--green); }
+  #r-list :global(.sub) { color: var(--ink-soft); font-size: 15.5px; }
+  #r-list :global(.bar) { height: 10px; border-radius: 5px; background: var(--line); margin-top: 10px; overflow: hidden; }
+  #r-list :global(.bar i) { display: block; height: 100%; background: var(--green-2); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  #r-notes { padding-left: 1.2em; margin: 16px 0; }
+  #r-notes :global(li) { margin-bottom: 8px; }
+  @media (max-width: 600px) { .sh-form { padding: 16px; } .sh-form > .btn { justify-self: stretch; } .sh-result { padding: 18px 16px; } }
+  @media print { .sh-result { background: none; padding: 0; } }
+</style>
+
+<script>
+  import { computeShares } from '../../scripts/inheritance-share.js';
+  import { track } from '../../scripts/analytics.js';
+  const form = document.getElementById('sh') as HTMLFormElement;
+  const result = document.getElementById('result') as HTMLElement;
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const num = (n: string) => Number((form.elements.namedItem(n) as HTMLSelectElement).value) || 0;
+  const spouseOn = () => form.querySelector<HTMLInputElement>('[name=spouse]:checked')!.value === 'yes';
+  const amt = form.elements.namedItem('amount') as HTMLInputElement;
+  const digits = (s: string) => s.replace(/[^\d]/g, '').replace(/^0+(?=\d)/, '').slice(0, 9);
+  /* 만 원 단위 숫자 읽기: 15751 → "1억 5,751만 원" */
+  const won = (man: number) => {
+    const m = Math.round(man);
+    const e = Math.floor(m / 10000), r = m % 10000;
+    if (!m) return man > 0 ? '1만 원 미만' : '0원';
+    return `${e ? `${e.toLocaleString('ko-KR')}억 ` : ''}${r ? `${r.toLocaleString('ko-KR')}만 ` : ''}원`;
+  };
+  const branches = (k: string) => Array.from({ length: num(`${k}n`) }, (_, i) => ({ spouse: num(`${k}${i}s`) === 1, children: num(`${k}${i}k`) }));
+  const has = (list: { spouse: boolean; children: number }[]) => list.some((b) => b.spouse || b.children);
+
+  function toggles() {
+    const first = num('children') > 0 || has(branches('c'));
+    const second = !first && (num('parents') > 0 || num('grand') > 0);
+    const show: Record<string, boolean> = {
+      'child-gone': true, parents: !first, grand: !first && num('parents') === 0,
+      'sibling-gone': !first && !second && !spouseOn(),
+    };
+    form.querySelectorAll<HTMLElement>('[data-when]').forEach((e) => { e.hidden = !show[e.dataset.when!]; });
+    form.querySelectorAll<HTMLElement>('[data-branch]').forEach((e) => { e.hidden = Number(e.dataset.branch!.slice(1)) >= num(`${e.dataset.branch![0]}n`); });
+  }
+
+  let shown = false;
+  function run(user: boolean) {
+    const input = {
+      spouse: spouseOn(), children: num('children'), childBranches: branches('c'),
+      parents: num('parents'), grandparents: num('grand'), siblings: num('siblings'), siblingBranches: branches('s'),
+    };
+    const r = computeShares(input);
+    const total = Number(digits(amt.value) || 0);
+    const people = r.rows.reduce((n, x) => n + x.count, 0);
+    if (r.rank === 4) {
+      $('r-head').textContent = '4촌 이내 친척이 상속합니다';
+      $('r-sub').textContent = '배우자, 자녀, 부모·조부모, 형제자매가 모두 없으면 삼촌·고모·이모·사촌처럼 4촌 이내 친척 가운데 가장 가까운 분들이 똑같이 나눠 받습니다. 이 경우는 전문가와 확인하세요.';
+    } else if (people === 1) {
+      $('r-head').textContent = `${r.rows[0].who} 혼자 모두 상속합니다`;
+      $('r-sub').textContent = total ? `나눌 재산 ${won(total)}` : '';
+    } else {
+      $('r-head').textContent = `상속인은 모두 ${people}명입니다`;
+      $('r-sub').textContent = total ? `나눌 재산 ${won(total)}을 법이 정한 비율로 나눈 금액입니다.` : '법이 정한 비율입니다.';
+    }
+    $('r-list').innerHTML = r.rows.map((x) => {
+      const p = (x.n / x.d) * 100;
+      const pct = Number.isInteger(p) ? `${p}%` : `약 ${p.toFixed(1)}%`;
+      const share = x.d === 1 ? '전부' : `${x.d}분의 ${x.n}`;
+      return `<div class="r"><div class="top"><b>${x.who}${x.count > 1 ? ` ${x.count}명` : ''}</b><strong>${x.count > 1 ? '한 사람에 ' : ''}${total ? `${(total * x.n) % x.d ? '약 ' : ''}${won((total * x.n) / x.d)}` : share}</strong></div><div class="sub">${total ? `${share} · ` : ''}${pct}</div><div class="bar" aria-hidden="true"><i style="width:${p}%"></i></div></div>`;
+    }).join('');
+    const notes: string[] = [];
+    if (r.rows.length && people > 1) notes.push('빚도 원칙적으로 같은 비율로 물려받습니다. 빚이 더 많을 수 있다면 <a href="/guide/renounce/">상속포기·한정승인</a>을 먼저 살펴보세요.');
+    if (r.rank === 2) notes.push('자녀가 없으면 부모님이 배우자와 함께 상속합니다.');
+    if (r.rows.some((x) => x.who.startsWith('먼저'))) notes.push('먼저 떠난 분이 받을 몫을 그 배우자와 자녀가 나눠 받습니다(대습상속).');
+    if (people > 1) notes.push('이 비율과 다르게 나누려면 상속인 모두가 합의한 <a href="/guide/division/">상속재산 분할협의서</a>를 쓰세요.');
+    $('r-notes').innerHTML = notes.map((n) => `<li>${n}</li>`).join('');
+    result.hidden = false; shown = true;
+    if (user) { result.scrollIntoView({ behavior: 'smooth', block: 'start' }); $('r-head').focus({ preventScroll: true }); track('share_calc'); }
+  }
+  const sync = () => { const d = digits(amt.value); const f = d ? Number(d).toLocaleString('ko-KR') : ''; if (amt.value !== f) amt.value = f; $('amt-read').textContent = Number(d) > 0 ? `= ${won(Number(d))}` : ''; };
+  form.addEventListener('input', () => { sync(); toggles(); if (shown) run(false); });
+  form.addEventListener('change', () => { toggles(); if (shown) run(false); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); run(true); });
+  $('print').addEventListener('click', () => window.print());
+  sync(); toggles();
+</script>

@@ -36,7 +36,7 @@
 - 로고·앱 아이콘·파비콘·공유 썸네일: `node tools/make-icons.mjs` (작업 컴퓨터의 playwright 사용).
 - 머리말: 로고 · 처음 오셨나요 · 정리 도구 · 정리 가이드 · 떠나보낸 후 · [가족을 떠나보냈어요 →](첫 3일 안내) · [가 / 가+].
 
-## 페이지 (71개)
+## 페이지 (75개)
 
 | 묶음 | 주소 | 만드는 곳 |
 |---|---|---|
@@ -165,10 +165,11 @@ npm run preview:offline
 | 구글 서치콘솔 | 등록 완료, 사이트맵 다시 제출(개편 후 페이지 45개 확인). 2026-10-27 색인 요청: `/`, `/check/`, `/note/`, `/tools/`, `/guide/`, `/guide/burial/`, `/guide/living-alone/` | 도메인 속성. 소유확인은 클라우드플레어 DNS 의 TXT 기록(`google-site-verification=...`)으로 했으므로 사이트 코드에는 없습니다. **그 TXT 기록을 지우면 확인이 풀립니다.** |
 | 네이버 서치어드바이저 | 등록·소유확인 완료, 사이트맵 제출 (2026-10-27) | `src/layouts/Base.astro` 머리말의 `naver-site-verification` 메타(값 babd2aa2…). **지우면 확인이 풀립니다.** 사이트맵 https://dajeongri.com/sitemap.xml 제출. 2026-11-17 네이버 `site:dajeongri.com` 검색 결과가 첫 화면 1개뿐이라 RSS 추가(아래). |
 | RSS 피드 (2026-11-17) | https://dajeongri.com/rss.xml — 네이버 서치어드바이저 "요청 → RSS 제출"용 | `rss.mjs`(빌드 끝에 사이트맵 주소마다 페이지 제목·설명을 읽어 만듦, 첫 화면·개인정보 안내 제외). 글 날짜는 `src/data/rss-dates.json`(처음 올린 날). **새 페이지를 만들면** 빌드 뒤 `python3 tools/rss-dates.py` 로 날짜를 채워 함께 올릴 것 — 날짜가 없으면 RSS 에서 빠지고 빌드 기록에 경고. 모든 페이지 머리말에 `<link rel="alternate" type="application/rss+xml">` |
-| AI 검색 대비 (2026-12-01) | 가이드 20편 맨 위 "한눈에 보기"(질문 + 두세 문장 답), 가이드마다 JSON-LD(Article·FAQPage), https://dajeongri.com/llms.txt | 질문·답은 `src/data/guide-answers.js` — **가이드 본문의 숫자·기한을 고치면 여기 답도 같이 고칠 것**(답은 본문에 있는 내용만). 상자와 JSON-LD는 `src/layouts/Guide.astro`, llms.txt 는 `llms.mjs`(빌드 끝에 사이트맵 기준으로 만듦, 장례식장 시도별 페이지는 생략). 2026-11-24~30 주에 ChatGPT 를 거친 첫 방문자가 있어서 추가 |
+| AI 검색 대비 (2026-12-01) | 가이드 22편 맨 위 "한눈에 보기"(질문 + 두세 문장 답), 가이드마다 JSON-LD(Article·FAQPage), https://dajeongri.com/llms.txt | 질문·답은 `src/data/guide-answers.js` — **가이드 본문의 숫자·기한을 고치면 여기 답도 같이 고칠 것**(답은 본문에 있는 내용만). 상자와 JSON-LD는 `src/layouts/Guide.astro`, llms.txt 는 `llms.mjs`(빌드 끝에 사이트맵 기준으로 만듦, 장례식장 시도별 페이지는 생략). 2026-11-24~30 주에 ChatGPT 를 거친 첫 방문자가 있어서 추가 |
 | 전수 조사 반영 (2026-12-01) | 문의 메일 하나로(dajeongri@gmail.com), 장례식장 홈페이지 보정(없어진 주소 49개 숨김, https 되는 187개 주소는 https로, e하늘 기준 새 이름 12곳 + 옛 이름 괄호), 유언·상속 순위 가이드에 "상속권 상실 선고"(민법 제1004조의2), 큰 글자 모드에서 본문 최소 18px, 검색 "장례식장"→장례식장 찾기·"장례식장 비용"→장례 비용 가이드, 사이트맵 lastmod, "새 기능" 표시 30일 뒤 자동으로 빠짐, PC 메뉴 "떠나보낸 뒤 할 일", "돌아가신 달의 말일"로 용어 통일 | 장례식장 보정은 `src/data/funeral-homes-fixes.json`(원자료를 새로 받아도 그대로 적용, 새 자료 받을 때 다시 확인). 큰 글자 보정은 `Base.astro` 글자 크기 스크립트(applyMinFont), lastmod 는 `sitemap-lastmod.mjs`(가이드 "내용 확인"·"확인일"·"시행일" 날짜, 날짜 없는 페이지는 넣지 않음), 새 기능 표시는 `tools/index.astro`(rss-dates.json 의 처음 올린 날 + 30일) |
 | 상속법·상속세법 개정 반영 (2026-12-24) | 상속 순위 가이드(2026년에 바뀐 유류분, 대습상속 배우자), 유언 가이드(유류분 돈 반환 원칙), 상속세 가이드(2026-12-22 공포 개정법: 일반 가정 공제·세율 그대로, 가업상속공제는 2027-07-01부터 변경) | `src/data/content.json`(heirs, inheritance-tax), `src/pages/guide/will.astro`. 유산취득세 정부안이 통과되면 상속세 가이드·계산기·guide-answers.js 를 함께 고칠 것 |
 | 전수 점검 반영 (2026-12-24) | 기한 계산기 공휴일 반영(2028년까지), 서울시립 봉안당·수목장 만장 안내, 요양병원 간병비 시범사업 계획, 연명의료 말기 확대 권고, 병원 2곳 장례식장 주소 갱신 | 공휴일은 `src/data/holidays.js` — **해마다 6월 말 월력요항이 나오면 2028년을 확인하고 다음 해를 더할 것**. 바뀐 병원 주소는 `src/data/funeral-homes-fixes.json` 의 urls. 장제급여 금액은 새해 사업안내(보통 1월 초)에서 확인 |
+| 비교 조사 반영 (2026-12-26) | 새 가이드 `/guide/division/`(분할협의서)·`/guide/pet/`(반려동물), 새 도구 `/tools/inheritance-share/`(상속 몫 계산기), `/updates/`(고친 기록), 가이드의 "다음 확인 예정" | 계산은 `src/scripts/inheritance-share.js`. **내용을 고칠 때마다 `src/data/changes.js` 맨 위에 한 줄을 더할 것.** 다음 확인 예정은 `checked`에서 6개월 뒤로 저절로 계산. 동물보호법 개정(소유자 사망으로 방치된 동물 보호)은 2027-10-28 시행이니 그때 반려동물 가이드를 고칠 것 |
 
 ## 직접 돌려 볼 때
 

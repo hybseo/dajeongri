@@ -1,0 +1,18 @@
+---
+/* 이 페이지의 고친 기록 (2026-12-26). 내용은 src/data/changes.js. 기록이 없으면 아무것도 그리지 않습니다. */
+import { changesFor, koDate } from '../data/changes.js';
+const { path } = Astro.props;
+const list = changesFor(path);
+---
+{list.length > 0 && (
+  <div class="up-log" data-nosearch>
+    <p><strong>고친 기록</strong></p>
+    <ul>{list.map((c) => <li>{koDate(c.date)} · {c.kind}: {c.text}</li>)}</ul>
+    <p class="no-print"><a href="/updates/">전체 고친 기록 보기</a></p>
+  </div>
+)}
+<style>
+  .up-log { margin: 18px 0; }
+  .up-log p { margin: 0 0 6px; }
+  .up-log ul { margin: 0 0 6px; padding-left: 1.2em; }
+</style>
